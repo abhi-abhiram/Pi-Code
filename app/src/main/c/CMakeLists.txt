@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.18)
+project(term C)
+add_library(term SHARED term.c jni.c)
+target_compile_options(term PRIVATE -std=gnu11 -Os -Wall -fvisibility=hidden)
+target_link_options(term PRIVATE -Wl,-z,max-page-size=16384 -Wl,--gc-sections)
