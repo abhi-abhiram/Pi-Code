@@ -11,7 +11,17 @@ A very small terminal for Android, in Kotlin and C. One black screen, a real she
 - A slim key row (Esc, Tab, Ctrl, Alt, arrows, Paste) that shows only with the keyboard
 - Pinch to zoom, drag to scroll, long-press and drag to copy
 
-It does not include a package manager or other Linux programs. You get the commands Android ships with.
+You get the commands Android ships with. Pi, Node.js and Git are an optional download, below.
+
+## Run Pi, the coding agent
+
+Paste this into the app once. It downloads about 80 MB and needs a 64-bit phone:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/abhi-abhiram/Pi-Code/main/setup-pi.sh | sh
+```
+
+Then type `. ~/.shrc` and `pi`. You also get Node.js, npm, Git, Bash, ripgrep and fd. They come from [Termux](https://github.com/termux/termux-packages), moved into this app's folder, so Termux itself isn't needed.
 
 ## Change it while it runs
 

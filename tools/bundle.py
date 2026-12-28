@@ -12,7 +12,8 @@ OLD, NEW = b"/data/data/com.termux/files/usr", b"/data/data/dev.lean.term/usr///
 OLD_HOME, NEW_HOME = b"/data/data/com.termux/files/home", b"/data/data/dev.lean.term/files//"
 assert len(OLD) == len(NEW) and len(OLD_HOME) == len(NEW_HOME)
 WANT = ["nodejs-lts", "npm", "git", "bash", "ca-certificates", "ripgrep", "fd", "termux-exec"]
-SKIP = {"termux-tools", "termux-keyring", "termux-licenses", "termux-core", "termux-am", "termux-am-socket",
+SKIP = {"nodejs",  # nodejs-lts is the one we ship
+        "termux-tools", "termux-keyring", "termux-licenses", "termux-core", "termux-am", "termux-am-socket",
         "dpkg", "apt", "coreutils", "dash", "command-not-found", "bash-completion"}
 DROP = re.compile(r"^(include/|share/(man|doc|info|locale|bash-completion|zsh|fish|gitweb|git-gui|gitk|vim|emacs)/"
                   r"|lib/(pkgconfig|cmake)/|libexec/installed-tests/|.*\.(a|la)$)")
@@ -77,10 +78,14 @@ def write(path, text, mode=0o644):
 
 
 write("bin/pi", f'#!/system/bin/sh\nexec {usr}/bin/node {usr}/{pi}/{entry} "$@"\n', 0o755)
+for n in ("env", "sh"):  # where scripts starting with #!/usr/bin/env or #!/bin/sh are sent
+    if not os.path.lexists(f"{out}/bin/{n}"):
+        os.symlink(f"/system/bin/{n}", f"{out}/bin/{n}")
 write("etc/lean.sh", f"""# Read by ~/.shrc
 export PREFIX={usr}
 export PATH={usr}/bin:$PATH
 export SHELL={usr}/bin/bash
+export TERMUX__ROOTFS=/data/data/dev.lean.term TERMUX__PREFIX={usr}
 export SSL_CERT_FILE={usr}/etc/tls/cert.pem
 export GIT_EXEC_PATH={usr}/libexec/git-core
 # Lets scripts that start with #!/usr/bin/env or #!/bin/sh run on Android

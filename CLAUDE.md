@@ -11,3 +11,4 @@ Small Android terminal in Kotlin and C. The point is to stay lean: no third-part
 - `snapshot()` in `jni.c` and `TermView.kt` share an array layout (8 header ints, 5 per cell) and mode bits. Change both together.
 - `width.h` is generated from Unicode data. Don't edit it by hand.
 - Never commit a keystore or password.
+- `setup-pi.sh` and `tools/bundle.py` install Pi, Node.js and Git into `/data/data/dev.lean.term/usr`. The `pi` workflow tests them inside the app on an emulator, then publishes the `pi-runtime` release. The package name is part of that path, so renaming it means rebuilding the bundle.

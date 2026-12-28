@@ -16,6 +16,10 @@ cd "$HOME"
     rm -rf t; check clone git clone -q --depth 1 https://github.com/octocat/Hello-World t
     check files ls t/README
     printf '#!/usr/bin/env node\nconsole.log("shebang works")\n' > x.js; chmod 755 x.js; check shebang bash -c ./x.js
+    printf '#!/bin/sh\necho sh works\n' > y.sh; chmod 755 y.sh; check sh-script node -e 'console.log(require("child_process").execFileSync("./y.sh").toString())'
+    check npm-install npm install --no-audit --no-fund --prefix n cowsay
+    check npm-bin n/node_modules/.bin/cowsay moo
+    check commit bash -c 'cd t && echo hi > new && git add new && git -c user.name=a -c user.email=a@b.c commit -qm x && git log --oneline | head -1'
     check system ls /system/bin/sh
     check pi pi --version
     check pi-help pi --help

@@ -62,3 +62,8 @@ jobs:
           gh release view pi-runtime >/dev/null 2>&1 || gh release create pi-runtime --prerelease --title "Pi download" \
             --notes "Used by setup-pi.sh. Not the app itself. Programs come from Termux; see NOTICE inside for versions and sources."
           gh release upload pi-runtime pi-*.tar.gz --clobber
+      - name: Check the published files are the ones we tested
+        run: |
+          for a in aarch64 x86_64; do
+            curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/pi-runtime/pi-$a.tar.gz" | cmp - "pi-$a.tar.gz" && echo "pi-$a is live"
+          done

@@ -17,7 +17,7 @@ adb root; sleep 3; adb wait-for-device
 adb install -r lean-term.apk || exit 1
 adb logcat -c
 adb shell am start -W -n dev.lean.term/.MainActivity
-sleep 8
+sleep 20
 adb push pi-x86_64.tar.gz /data/local/tmp/b.tgz >/dev/null
 adb push setup-pi.sh test/on_device.sh /data/local/tmp/ >/dev/null
 adb shell "U=\$(stat -c %u $APP); cd $APP/files && cp /data/local/tmp/b.tgz /data/local/tmp/setup-pi.sh /data/local/tmp/on_device.sh . && chown \$U:\$U b.tgz setup-pi.sh on_device.sh && chmod 600 b.tgz setup-pi.sh on_device.sh && restorecon -R $APP/files; ls -la $APP/files; which curl tar gzip awk"
