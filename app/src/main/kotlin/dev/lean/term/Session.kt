@@ -105,6 +105,6 @@ class Session(home: File, tmp: File, bin: File, apk: String, var rows: Int, var 
             "set -U  # edit accented and Indic text correctly\n" +
             "alias ls='ls --color=auto'\n" +
             "alias ll='ls -la'\n" +
-            "PS1=\$'\\001\\r\\001\\e[36m\\001\$(case \$PWD in \"\$HOME\") echo \\~;; *) echo \"\${PWD##*/}\";; esac)\\001\\e[0m\\001 \$ '\n"
+            "PS1=\$'\\001\\r\\001\\e[36m\\001\$(case \$PWD in \"\$HOME\") echo \"~\";; *) echo \"\${PWD##*/}\";; esac)\\001\\e[0m\\001 \$ '\n"
     }
 }
