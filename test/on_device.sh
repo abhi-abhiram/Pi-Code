@@ -3,9 +3,11 @@
 cd "$HOME"
 {
     id
-    PI_BUNDLE=$HOME/b.tgz sh "$HOME/setup-pi.sh" || echo "FAIL setup"
-    . "$HOME/.shrc"
     check() { n=$1; shift; r=$("$@" 2>&1 </dev/null) && echo "ok $n: $(echo "$r" | head -2 | tr '\n' ' ')" || echo "FAIL $n: $(echo "$r" | tail -15)"; }
+    check preload test -n "$LD_PRELOAD"
+    check download env -u LD_PRELOAD CLASSPATH="$LEAN_APK" app_process /system/bin dev.lean.term.Fetch https://github.com/abhi-abhiram/Pi-Code/raw/main/README.md r.md
+    check downloaded grep -c Pi r.md
+    env -u LD_PRELOAD CLASSPATH="$LEAN_APK" app_process /system/bin dev.lean.term.Fetch https://github.com/abhi-abhiram/nope/x r2 && echo "FAIL 404 not noticed" || echo "ok 404 noticed"
     check node node -e 'console.log(process.version, process.platform, process.arch, process.execPath)'
     check https node -e 'fetch("https://registry.npmjs.org/is-odd/latest").then(r=>{console.log(r.status);if(!r.ok)process.exit(1)}).catch(e=>{console.log(e);process.exit(1)})'
     check npm npm --version

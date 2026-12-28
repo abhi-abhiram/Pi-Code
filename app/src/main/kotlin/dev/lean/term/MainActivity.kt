@@ -85,12 +85,24 @@ class MainActivity : Activity(), TermView.Host {
 
     // ---------- shell ----------
     override fun onGrid(rows: Int, cols: Int) {
-        val s = session ?: Session(filesDir, cacheDir, rows, cols).also { session = it }
+        val s = session ?: Session(filesDir, cacheDir, commands(), applicationInfo.sourceDir, rows, cols).also { session = it }
         if (term.session === s) return
         s.onChange = redraw
         s.onExit = Runnable { ui.post { ended(s) } }
         term.session = s
         if (!s.alive) term.postInvalidate()
+    }
+
+    /** Puts our own shell commands on disk, fresh each time so that app updates reach them. */
+    private fun commands(): File {
+        val dir = File(filesDir.parentFile, "bin")
+        try {
+            dir.mkdirs()
+            val f = File(dir, "setup-pi")
+            f.writeBytes(assets.open("setup-pi").readBytes())
+            f.setExecutable(true)
+        } catch (e: java.io.IOException) { }  // storage full: the terminal itself still works
+        return dir
     }
 
     private fun ended(s: Session) {

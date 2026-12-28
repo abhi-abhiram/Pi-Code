@@ -93,6 +93,8 @@ for f in {usr}/lib/libtermux-exec-ld-preload.so {usr}/lib/libtermux-exec.so; do
     [ -f $f ] && export LD_PRELOAD=$f && break
 done
 unset f
+# This shell started without that library, so start it again with it. Interactive shells only.
+case $- in *i*) if [ -z "$LEAN_READY" ]; then export LEAN_READY=1; exec /system/bin/sh; fi ;; esac
 """)
 write("NOTICE", "These programs are unmodified Termux builds, apart from the install path inside them.\n"
       "Sources and licences: https://github.com/termux/termux-packages\n\n" +

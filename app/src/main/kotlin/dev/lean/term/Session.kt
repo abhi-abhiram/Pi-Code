@@ -4,7 +4,7 @@ import java.io.File
 import java.util.concurrent.LinkedBlockingQueue
 
 /** One shell on one pty, plus the terminal it draws into. Lives as long as the process does. */
-class Session(home: File, tmp: File, var rows: Int, var cols: Int) {
+class Session(home: File, tmp: File, bin: File, apk: String, var rows: Int, var cols: Int) {
     @Volatile var onChange: Runnable? = null
     val started = System.nanoTime()
     @Volatile var onExit: Runnable? = null
@@ -26,6 +26,8 @@ class Session(home: File, tmp: File, var rows: Int, var cols: Int) {
         env["ENV"] = rc.path
         env["TERM"] = "xterm-256color"
         env["COLORTERM"] = "truecolor"
+        env["PATH"] = bin.path + ":" + (env["PATH"] ?: "/system/bin")
+        env["LEAN_APK"] = apk
         env["LANG"] = "en_US.UTF-8"
         val list = arrayOfNulls<String>(env.size)
         var i = 0
@@ -103,6 +105,6 @@ class Session(home: File, tmp: File, var rows: Int, var cols: Int) {
             "set -U  # edit accented and Indic text correctly\n" +
             "alias ls='ls --color=auto'\n" +
             "alias ll='ls -la'\n" +
-            "PS1=\$'\\001\\r\\001\\e[36m\\001\${PWD##*/}\\001\\e[0m\\001 \$ '\n"
+            "PS1=\$'\\001\\r\\001\\e[36m\\001\$(case \$PWD in \"\$HOME\") echo \\~;; *) echo \"\${PWD##*/}\";; esac)\\001\\e[0m\\001 \$ '\n"
     }
 }

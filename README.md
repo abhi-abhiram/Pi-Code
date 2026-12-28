@@ -15,13 +15,9 @@ You get the commands Android ships with. Pi, Node.js and Git are an optional dow
 
 ## Run Pi, the coding agent
 
-Paste this into the app once. It downloads about 80 MB and needs a 64-bit phone:
+Type `setup-pi` in the app once. It downloads about 80 MB and needs a 64-bit phone with 700 MB free. Then type `. ~/.shrc`, and `pi`.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/abhi-abhiram/Pi-Code/main/setup-pi.sh | sh
-```
-
-Then type `. ~/.shrc` and `pi`. You also get Node.js, npm, Git, Bash, ripgrep and fd. They come from [Termux](https://github.com/termux/termux-packages), moved into this app's folder, so Termux itself isn't needed.
+You also get Node.js, npm, Git, Bash, ripgrep and fd. They come from [Termux](https://github.com/termux/termux-packages), moved into this app's folder, so Termux itself isn't needed.
 
 ## Change it while it runs
 

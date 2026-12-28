@@ -3,7 +3,7 @@ name: pi
 on:
   push:
     branches: [main]
-    paths: [setup-pi.sh, tools/bundle.py, test/android.sh, test/on_device.sh, .github/workflows/pi.yml]
+    paths: [app/**, tools/bundle.py, test/android.sh, test/on_device.sh, .github/workflows/pi.yml]
   workflow_dispatch:
 
 permissions:
