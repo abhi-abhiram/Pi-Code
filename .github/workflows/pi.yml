@@ -1,0 +1,64 @@
+name: pi
+# Builds the Pi download, tries it inside the app on an Android emulator, then publishes it.
+on:
+  push:
+    branches: [main]
+    paths: [setup-pi.sh, tools/bundle.py, test/android.sh, test/on_device.sh, .github/workflows/pi.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PI_VERSION: "1.12.0"
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { arch: [aarch64, x86_64] }
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/bundle.py ${{ matrix.arch }} "$PI_VERSION"
+      - uses: actions/upload-artifact@v7
+        with: { name: "pi-${{ matrix.arch }}", path: "pi-${{ matrix.arch }}.tar.gz", compression-level: 0 }
+
+  test:
+    needs: bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: pi-x86_64 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: "8.9" }
+      - run: gradle --no-daemon -q assembleRelease && cp app/build/outputs/apk/release/app-release.apk lean-term.apk
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          pip install --break-system-packages -q pillow
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash test/android.sh
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { pattern: "pi-*", merge-multiple: true }
+      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh release view pi-runtime >/dev/null 2>&1 || gh release create pi-runtime --prerelease --title "Pi download" \
+            --notes "Used by setup-pi.sh. Not the app itself. Programs come from Termux; see NOTICE inside for versions and sources."
+          gh release upload pi-runtime pi-*.tar.gz --clobber

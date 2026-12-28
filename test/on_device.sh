@@ -1,0 +1,23 @@
+#!/system/bin/sh
+# Typed into the app by test/android.sh, so it runs exactly as a user's command would.
+cd "$HOME"
+{
+    id
+    PI_BUNDLE=$HOME/b.tgz sh "$HOME/setup-pi.sh" || echo "FAIL setup"
+    . "$HOME/.shrc"
+    check() { n=$1; shift; r=$("$@" 2>&1 </dev/null) && echo "ok $n: $(echo "$r" | head -2 | tr '\n' ' ')" || echo "FAIL $n: $(echo "$r" | tail -15)"; }
+    check node node -e 'console.log(process.version, process.platform, process.arch, process.execPath)'
+    check https node -e 'fetch("https://registry.npmjs.org/is-odd/latest").then(r=>{console.log(r.status);if(!r.ok)process.exit(1)}).catch(e=>{console.log(e);process.exit(1)})'
+    check npm npm --version
+    check bash bash -c 'echo $BASH_VERSION'
+    check rg rg --version
+    check fd fd --version
+    check git git --version
+    rm -rf t; check clone git clone -q --depth 1 https://github.com/octocat/Hello-World t
+    check files ls t/README
+    printf '#!/usr/bin/env node\nconsole.log("shebang works")\n' > x.js; chmod 755 x.js; check shebang bash -c ./x.js
+    check system ls /system/bin/sh
+    check pi pi --version
+    check pi-help pi --help
+    echo FINISHED
+} > "$HOME/log.txt" 2>&1
